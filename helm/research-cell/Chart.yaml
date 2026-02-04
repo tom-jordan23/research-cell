@@ -1,0 +1,28 @@
+###############################################################################
+#  RESEARCH CELL - Helm Chart
+###############################################################################
+apiVersion: v2
+name: research-cell
+description: |
+  Autonomous intelligence gathering unit for research synthesis and briefing.
+  "The Cell does not exist."
+
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+
+keywords:
+  - research
+  - ai
+  - agents
+  - intelligence
+
+home: https://github.com/tom-jordan23/research-cell
+sources:
+  - https://github.com/tom-jordan23/research-cell
+
+maintainers:
+  - name: Research Cell Operations
+    email: operations@research-cell.local
+
+dependencies: []

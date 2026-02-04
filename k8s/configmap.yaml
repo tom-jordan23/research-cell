@@ -1,0 +1,17 @@
+###############################################################################
+#  RESEARCH CELL - ConfigMap
+###############################################################################
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: research-cell-config
+  namespace: research-cell
+  labels:
+    app.kubernetes.io/name: research-cell
+data:
+  ENVIRONMENT: "production"
+  DEBUG: "false"
+  DATABASE_URL: "sqlite+aiosqlite:///data/research_cell.db"
+  BRIEFS_PATH: "/data/briefs"
+  CACHE_PATH: "/data/cache"
+  CORS_ORIGINS: '["http://localhost:3000","https://research-cell.local"]'

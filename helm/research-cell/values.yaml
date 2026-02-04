@@ -1,0 +1,102 @@
+###############################################################################
+#  RESEARCH CELL - Helm Values
+###############################################################################
+
+# Global settings
+global:
+  imageRegistry: ""
+  imagePullSecrets: []
+
+# API (Command Center)
+api:
+  enabled: true
+  replicaCount: 1
+
+  image:
+    repository: research-cell-api
+    tag: latest
+    pullPolicy: IfNotPresent
+
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "1Gi"
+      cpu: "1000m"
+
+  service:
+    type: ClusterIP
+    port: 8000
+
+  # Environment configuration
+  config:
+    environment: production
+    debug: "false"
+    databaseUrl: "sqlite+aiosqlite:///data/research_cell.db"
+    briefsPath: "/data/briefs"
+    cachePath: "/data/cache"
+    corsOrigins: '["http://localhost:3000"]'
+
+# Frontend (Secure Terminal)
+frontend:
+  enabled: true
+  replicaCount: 1
+
+  image:
+    repository: research-cell-frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+
+  resources:
+    requests:
+      memory: "64Mi"
+      cpu: "50m"
+    limits:
+      memory: "128Mi"
+      cpu: "200m"
+
+  service:
+    type: ClusterIP
+    port: 80
+
+# Secrets
+secrets:
+  # Set your Anthropic API key here or via --set secrets.anthropicApiKey=xxx
+  anthropicApiKey: ""
+
+# Persistence
+persistence:
+  enabled: true
+  size: 5Gi
+  # storageClass: longhorn  # For Rancher/Longhorn
+  accessMode: ReadWriteOnce
+
+# Ingress
+ingress:
+  enabled: true
+  className: traefik  # or "nginx"
+  annotations: {}
+  hosts:
+    - host: research-cell.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+  # - hosts:
+  #     - research-cell.local
+  #   secretName: research-cell-tls
+
+# Service Account
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+# Pod settings
+podAnnotations: {}
+podSecurityContext: {}
+securityContext: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}

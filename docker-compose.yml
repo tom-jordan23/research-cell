@@ -1,0 +1,91 @@
+###############################################################################
+#  RESEARCH CELL - LOCAL OPERATIONS DEPLOYMENT
+#  "The Cell does not exist."
+###############################################################################
+
+version: '3.8'
+
+services:
+  # ═══════════════════════════════════════════════════════════════════════════
+  # SECURE TERMINAL (Frontend)
+  # ═══════════════════════════════════════════════════════════════════════════
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: cell-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+    networks:
+      - cell-network
+    restart: unless-stopped
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # COMMAND CENTER (API Server)
+  # ═══════════════════════════════════════════════════════════════════════════
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cell-api
+    ports:
+      - "8000:8000"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - DATABASE_URL=sqlite+aiosqlite:///data/research_cell.db
+      - BRIEFS_PATH=/data/briefs
+      - CACHE_PATH=/data/cache
+      - ENVIRONMENT=production
+      - DEBUG=false
+    volumes:
+      - cell-data:/data
+    networks:
+      - cell-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # FIELD OPERATIVES (Agent Worker - for long-running research)
+  # ═══════════════════════════════════════════════════════════════════════════
+  agents:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cell-agents
+    command: ["python", "-m", "agents.worker"]
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - DATABASE_URL=sqlite+aiosqlite:///data/research_cell.db
+      - BRIEFS_PATH=/data/briefs
+      - CACHE_PATH=/data/cache
+    volumes:
+      - cell-data:/data
+    networks:
+      - cell-network
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    profiles:
+      - full  # Only start with --profile full
+
+# ═════════════════════════════════════════════════════════════════════════════
+# SECURE STORAGE (Volumes)
+# ═════════════════════════════════════════════════════════════════════════════
+volumes:
+  cell-data:
+    driver: local
+
+# ═════════════════════════════════════════════════════════════════════════════
+# CELL NETWORK
+# ═════════════════════════════════════════════════════════════════════════════
+networks:
+  cell-network:
+    driver: bridge

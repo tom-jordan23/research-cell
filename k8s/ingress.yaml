@@ -1,0 +1,63 @@
+###############################################################################
+#  RESEARCH CELL - Ingress
+#
+#  Works with both standard nginx-ingress and Traefik (Rancher default)
+###############################################################################
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: research-cell-ingress
+  namespace: research-cell
+  labels:
+    app.kubernetes.io/name: research-cell
+  annotations:
+    # Traefik (Rancher) annotations
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.middlewares: research-cell-strip-prefix@kubernetescrd
+    # nginx-ingress annotations
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/websocket-services: "research-cell-api"
+spec:
+  ingressClassName: traefik  # Change to "nginx" for nginx-ingress
+  rules:
+    - host: research-cell.local  # Change to your domain
+      http:
+        paths:
+          # API routes
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: research-cell-api
+                port:
+                  number: 8000
+          # WebSocket routes
+          - path: /ws
+            pathType: Prefix
+            backend:
+              service:
+                name: research-cell-api
+                port:
+                  number: 8000
+          # Health check
+          - path: /health
+            pathType: Exact
+            backend:
+              service:
+                name: research-cell-api
+                port:
+                  number: 8000
+          # Frontend (catch-all)
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: research-cell-frontend
+                port:
+                  number: 80
+  # TLS configuration (uncomment and configure for HTTPS)
+  # tls:
+  #   - hosts:
+  #       - research-cell.local
+  #     secretName: research-cell-tls

@@ -1,0 +1,10 @@
+###############################################################################
+#  RESEARCH CELL - Kubernetes Namespace
+###############################################################################
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: research-cell
+  labels:
+    app.kubernetes.io/name: research-cell
+    app.kubernetes.io/instance: research-cell

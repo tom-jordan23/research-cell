@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "research-cell.fullname" . }}-config
+  labels:
+    {{- include "research-cell.labels" . | nindent 4 }}
+data:
+  ENVIRONMENT: {{ .Values.api.config.environment | quote }}
+  DEBUG: {{ .Values.api.config.debug | quote }}
+  DATABASE_URL: {{ .Values.api.config.databaseUrl | quote }}
+  BRIEFS_PATH: {{ .Values.api.config.briefsPath | quote }}
+  CACHE_PATH: {{ .Values.api.config.cachePath | quote }}
+  CORS_ORIGINS: {{ .Values.api.config.corsOrigins | quote }}

@@ -1,0 +1,18 @@
+###############################################################################
+#  RESEARCH CELL - Persistent Volume Claim
+###############################################################################
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: research-cell-data
+  namespace: research-cell
+  labels:
+    app.kubernetes.io/name: research-cell
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  # Uncomment for Rancher/Longhorn
+  # storageClassName: longhorn

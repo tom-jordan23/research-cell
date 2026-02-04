@@ -1,0 +1,31 @@
+###############################################################################
+#  RESEARCH CELL - DEVELOPMENT OVERRIDES
+#  Hot reload enabled for rapid iteration
+###############################################################################
+
+version: '3.8'
+
+services:
+  # Development frontend with hot reload
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./frontend/src:/app/src:ro
+      - ./frontend/public:/app/public:ro
+    environment:
+      - NODE_ENV=development
+
+  # Development API with hot reload
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    volumes:
+      - ./backend:/app:ro
+      - cell-data:/data
+    environment:
+      - DEBUG=true
+      - ENVIRONMENT=development
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]

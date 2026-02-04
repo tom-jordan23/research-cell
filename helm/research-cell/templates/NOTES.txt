@@ -1,0 +1,68 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                           RESEARCH CELL DEPLOYED                              ║
+║                                                                               ║
+║                        "The Cell does not exist."                             ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+Congratulations! Research Cell has been deployed to your cluster.
+
+{{- if .Values.ingress.enabled }}
+
+1. Access the application at:
+{{- range $host := .Values.ingress.hosts }}
+   http{{ if $.Values.ingress.tls }}s{{ end }}://{{ $host.host }}
+{{- end }}
+
+{{- else if contains "NodePort" .Values.api.service.type }}
+
+1. Get the application URL by running these commands:
+   export NODE_PORT=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ include "research-cell.fullname" . }}-frontend)
+   export NODE_IP=$(kubectl get nodes --namespace {{ .Release.Namespace }} -o jsonpath="{.items[0].status.addresses[0].address}")
+   echo http://$NODE_IP:$NODE_PORT
+
+{{- else if contains "LoadBalancer" .Values.api.service.type }}
+
+1. Get the application URL by running these commands:
+     NOTE: It may take a few minutes for the LoadBalancer IP to be available.
+           You can watch the status by running 'kubectl get svc -w {{ include "research-cell.fullname" . }}-frontend'
+   export SERVICE_IP=$(kubectl get svc --namespace {{ .Release.Namespace }} {{ include "research-cell.fullname" . }}-frontend -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+   echo http://$SERVICE_IP:{{ .Values.frontend.service.port }}
+
+{{- else if contains "ClusterIP" .Values.api.service.type }}
+
+1. Get the application URL by running these commands:
+   kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "research-cell.fullname" . }}-frontend 3000:{{ .Values.frontend.service.port }}
+   kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "research-cell.fullname" . }}-api 8000:{{ .Values.api.service.port }}
+
+   Then open http://localhost:3000 in your browser.
+
+{{- end }}
+
+{{- if not .Values.secrets.anthropicApiKey }}
+
+⚠️  WARNING: No Anthropic API key configured!
+
+   Research operations will fail without an API key.
+
+   To set your API key:
+
+   helm upgrade {{ .Release.Name }} research-cell/research-cell \
+     --set secrets.anthropicApiKey=YOUR_API_KEY
+
+{{- end }}
+
+USEFUL COMMANDS:
+
+• Check pod status:
+  kubectl get pods -n {{ .Release.Namespace }}
+
+• View API logs:
+  kubectl logs -f -l app.kubernetes.io/component=api -n {{ .Release.Namespace }}
+
+• Access the API directly:
+  kubectl port-forward svc/{{ include "research-cell.fullname" . }}-api 8000:{{ .Values.api.service.port }} -n {{ .Release.Namespace }}
+
+═══════════════════════════════════════════════════════════════════════════════
+Research Cell - Autonomous Intelligence Gathering Unit
+Status: OPERATIONAL
+═══════════════════════════════════════════════════════════════════════════════
